@@ -10,7 +10,7 @@ La connexion utilise les comptes du backend. Le token JWT renvoyé par l'API est
 | Compte | Mot de passe | Droits |
 | --- | --- | --- |
 | `admin` | `admin` | Coach : accès complet |
-| `user` | `user` | Joueur : consultation, et ses propres commentaires sur l'accueil |
+| `user` | `user` | Joueur : consultation seule, commentaires compris |
 
 ## Pages
 

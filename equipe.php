@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $recherche = trim($_GET['recherche'] ?? '');
 $etatFiltre = $_GET['etat'] ?? '';
-$idDetail = estCoach() ? (int) ($_GET['detail'] ?? 0) : 0;
+$idDetail = (int) ($_GET['detail'] ?? 0);
 $idCommentaireModifie = (int) ($_GET['commentaire'] ?? 0);
 $idCommentaireSupprime = (int) ($_GET['supprimer_commentaire'] ?? 0);
 
@@ -172,8 +172,8 @@ require 'includes/header.php';
                             <div class="actions">
                                 <?php if (estCoach()): ?>
                                     <a href="equipe.php?modifier=<?= $id ?>" class="btn-icone" title="Modifier">✎</a>
-                                    <a href="equipe.php<?= $idDetail === $id ? '' : '?detail=' . $id ?>" class="btn-icone <?= $idDetail === $id ? 'ouvert' : '' ?>" title="Commentaires">☰</a>
                                 <?php endif; ?>
+                                <a href="equipe.php<?= $idDetail === $id ? '' : '?detail=' . $id ?>" class="btn-icone <?= $idDetail === $id ? 'ouvert' : '' ?>" title="Commentaires">☰</a>
                                 <a href="statistique.php?joueur=<?= $id ?>" class="btn-texte">Stats</a>
                                 <?php if (estCoach()): ?>
                                     <a href="equipe.php?supprimer=<?= $id ?>" class="btn-icone btn-danger" title="Supprimer">✖</a>
@@ -191,7 +191,7 @@ require 'includes/header.php';
                                         <p class="vide-petit">Aucun commentaire pour ce joueur.</p>
                                     <?php endif; ?>
                                     <?php foreach ($commentaires as $commentaire): ?>
-                                        <?php if ($idCommentaireModifie === $commentaire['commentId']): ?>
+                                        <?php if (estCoach() && $idCommentaireModifie === $commentaire['commentId']): ?>
                                             <form method="post" class="commentaire">
                                                 <input type="hidden" name="action" value="modifier_commentaire">
                                                 <input type="hidden" name="id" value="<?= $commentaire['commentId'] ?>">
@@ -200,7 +200,7 @@ require 'includes/header.php';
                                                 <button type="submit" class="btn btn-petit">Enregistrer</button>
                                                 <a href="equipe.php?detail=<?= $id ?>" class="lien-secondaire">Annuler</a>
                                             </form>
-                                        <?php elseif ($idCommentaireSupprime === $commentaire['commentId']): ?>
+                                        <?php elseif (estCoach() && $idCommentaireSupprime === $commentaire['commentId']): ?>
                                             <form method="post" class="commentaire confirmation">
                                                 <input type="hidden" name="action" value="supprimer_commentaire">
                                                 <input type="hidden" name="id" value="<?= $commentaire['commentId'] ?>">
@@ -212,17 +212,21 @@ require 'includes/header.php';
                                         <?php else: ?>
                                             <div class="commentaire">
                                                 <p>« <?= e($commentaire['content']) ?> »</p>
-                                                <a href="equipe.php?detail=<?= $id ?>&commentaire=<?= $commentaire['commentId'] ?>" class="btn-icone" title="Modifier">✎</a>
-                                                <a href="equipe.php?detail=<?= $id ?>&supprimer_commentaire=<?= $commentaire['commentId'] ?>" class="btn-icone btn-danger" title="Supprimer">✖</a>
+                                                <?php if (estCoach()): ?>
+                                                    <a href="equipe.php?detail=<?= $id ?>&commentaire=<?= $commentaire['commentId'] ?>" class="btn-icone" title="Modifier">✎</a>
+                                                    <a href="equipe.php?detail=<?= $id ?>&supprimer_commentaire=<?= $commentaire['commentId'] ?>" class="btn-icone btn-danger" title="Supprimer">✖</a>
+                                                <?php endif; ?>
                                             </div>
                                         <?php endif; ?>
                                     <?php endforeach; ?>
-                                    <form method="post" class="nouveau-commentaire">
-                                        <input type="hidden" name="action" value="ajouter_commentaire">
-                                        <input type="hidden" name="id_joueur" value="<?= $id ?>">
-                                        <textarea name="contenu" rows="2" maxlength="2000" placeholder="Écrire un commentaire..." required></textarea>
-                                        <button type="submit" class="btn btn-petit">Ajouter</button>
-                                    </form>
+                                    <?php if (estCoach()): ?>
+                                        <form method="post" class="nouveau-commentaire">
+                                            <input type="hidden" name="action" value="ajouter_commentaire">
+                                            <input type="hidden" name="id_joueur" value="<?= $id ?>">
+                                            <textarea name="contenu" rows="2" maxlength="2000" placeholder="Écrire un commentaire..." required></textarea>
+                                            <button type="submit" class="btn btn-petit">Ajouter</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>

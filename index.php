@@ -1,9 +1,6 @@
 <?php
 require_once 'includes/fonctions.php';
-require_once 'controleur/commentaire.php';
 exigerConnexion();
-
-$commentaires = estCoach() ? [] : getMesCommentaires();
 
 $titre = 'Accueil';
 require 'includes/header.php';
@@ -27,19 +24,5 @@ require 'includes/header.php';
         <a href="match.php" class="btn">Matchs</a>
     </div>
 </section>
-
-<?php if (!estCoach()): ?>
-    <section class="panneau">
-        <h2>Mes commentaires</h2>
-        <?php if (empty($commentaires)): ?>
-            <p class="vide">Aucun commentaire pour le moment.</p>
-        <?php endif; ?>
-        <?php foreach ($commentaires as $commentaire): ?>
-            <div class="commentaire">
-                <p>« <?= e($commentaire['content']) ?> »</p>
-            </div>
-        <?php endforeach; ?>
-    </section>
-<?php endif; ?>
 
 <?php require 'includes/footer.php'; ?>
