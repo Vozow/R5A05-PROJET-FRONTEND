@@ -1,0 +1,18 @@
+# R5A05 - Frontend Bask'Ip
+
+Frontend PHP de l'application Bask'Ip (gestion d'une équipe de basket), reprise du frontend R4.01
+adaptée à l'API Spring Boot du projet R5A05 (`R5A05-PROJET`).
+
+## Pages
+
+- **Équipe** : ajout, modification, suppression, recherche et filtre des joueurs ; commentaires (ajout, modification, suppression).
+- **Matchs** : programmation, modification (score compris), suppression des matchs à venir ; filtre tous / à venir / passés.
+- **Préparation** : composition de l'équipe (un titulaire et un remplaçant par poste) pour les matchs en préparation.
+- **Revue** : notation des joueurs (0 à 20) pour les matchs terminés.
+- **Statistiques** : statistiques d'un joueur.
+
+Les règles métier sont vérifiées par l'API : les messages d'erreur qu'elle renvoie sont affichés tels quels.
+
+## Projet Backend : 
+
+R5A05-PROJET : https://github.com/Vozow/R5A05-PROJET
