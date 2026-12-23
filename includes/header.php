@@ -31,7 +31,7 @@ unset($_SESSION['message']);
             <a href="<?= $fichier ?>" class="<?= $fichier === $pageActive ? 'actif' : '' ?>"><?= $libelle ?></a>
         <?php endforeach; ?>
     </nav>
-    <a href="deconnexion.php" class="deconnexion">Déconnexion</a>
+    <a href="deconnexion.php" class="deconnexion">Déconnexion (<?= e($_SESSION['utilisateur'] ?? '') ?>)</a>
 </header>
 
 <main class="contenu">

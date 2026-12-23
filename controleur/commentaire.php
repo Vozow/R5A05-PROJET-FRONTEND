@@ -5,6 +5,11 @@ function getCommentairesJoueur(int $idJoueur): array
     return apiGet('/comments/player/' . $idJoueur);
 }
 
+function getMesCommentaires(): array
+{
+    return apiGet('/comments');
+}
+
 function creerCommentaire(int $idJoueur, string $contenu): array
 {
     return requete('POST', '/comments', [

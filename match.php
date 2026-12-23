@@ -41,14 +41,14 @@ if ($filtre === 'passes') {
 $matchEdite = null;
 $matchASupprimer = null;
 foreach ($tousLesMatchs as $match) {
-    if (isset($_GET['modifier']) && $match['matchId'] === (int) $_GET['modifier']) {
+    if (estCoach() && isset($_GET['modifier']) && $match['matchId'] === (int) $_GET['modifier']) {
         $matchEdite = $match;
     }
-    if (isset($_GET['supprimer']) && $match['matchId'] === (int) $_GET['supprimer']) {
+    if (estCoach() && isset($_GET['supprimer']) && $match['matchId'] === (int) $_GET['supprimer']) {
         $matchASupprimer = $match;
     }
 }
-$afficherFormulaire = isset($_GET['ajouter']) || $matchEdite;
+$afficherFormulaire = estCoach() && (isset($_GET['ajouter']) || $matchEdite);
 
 $matchPasse = $matchEdite && $matchEdite['matchDate'] <= $maintenant;
 $verrou = $matchPasse ? 'readonly' : '';
@@ -61,7 +61,9 @@ require 'includes/header.php';
 <section class="panneau">
     <div class="entete-panneau">
         <h1>Matchs</h1>
-        <a href="match.php?ajouter" class="btn">Programmer un match</a>
+        <?php if (estCoach()): ?>
+            <a href="match.php?ajouter" class="btn">Programmer un match</a>
+        <?php endif; ?>
     </div>
 
     <?php if ($matchASupprimer): ?>
@@ -172,13 +174,15 @@ require 'includes/header.php';
                         <td><?= ETATS_MATCH[$match['status']] ?? '' ?></td>
                         <td>
                             <div class="actions">
-                                <a href="match.php?modifier=<?= $match['matchId'] ?>" class="btn-icone" title="Modifier">✎</a>
-                                <?php if ($match['status'] === 'PREPARATION'): ?>
-                                    <a href="preparation.php?match=<?= $match['matchId'] ?>" class="btn-texte">Préparer</a>
-                                <?php elseif ($match['status'] === 'FINISHED'): ?>
-                                    <a href="revue.php?match=<?= $match['matchId'] ?>" class="btn-texte">Noter</a>
+                                <?php if (estCoach()): ?>
+                                    <a href="match.php?modifier=<?= $match['matchId'] ?>" class="btn-icone" title="Modifier">✎</a>
                                 <?php endif; ?>
-                                <?php if ($match['matchDate'] > $maintenant): ?>
+                                <?php if ($match['status'] === 'PREPARATION'): ?>
+                                    <a href="preparation.php?match=<?= $match['matchId'] ?>" class="btn-texte"><?= estCoach() ? 'Préparer' : 'Composition' ?></a>
+                                <?php elseif ($match['status'] === 'FINISHED'): ?>
+                                    <a href="revue.php?match=<?= $match['matchId'] ?>" class="btn-texte"><?= estCoach() ? 'Noter' : 'Notes' ?></a>
+                                <?php endif; ?>
+                                <?php if (estCoach() && $match['matchDate'] > $maintenant): ?>
                                     <a href="match.php?supprimer=<?= $match['matchId'] ?>" class="btn-icone btn-danger" title="Supprimer">✖</a>
                                 <?php endif; ?>
                             </div>

@@ -67,7 +67,7 @@ require 'includes/header.php';
     </form>
 
     <?php if (!$match): ?>
-        <p class="vide">Sélectionnez un match pour noter les joueurs.<br>Seuls les matchs « Terminés » sont disponibles.</p>
+        <p class="vide">Sélectionnez un match pour <?= estCoach() ? 'noter les joueurs' : 'voir les notes' ?>.<br>Seuls les matchs « Terminés » sont disponibles.</p>
     <?php else: ?>
         <?php $resultat = resultatMatch($match); ?>
         <div class="score-match">
@@ -102,17 +102,23 @@ require 'includes/header.php';
                                 <td><?= POSTES[$affectation['position']] ?? '' ?></td>
                                 <td><?= $affectation['isSubstitute'] ? 'Remplaçant' : 'Titulaire' ?></td>
                                 <td>
-                                    <input type="number" name="notes[<?= $affectation['assignmentId'] ?>]" class="champ-note"
-                                           min="0" max="20" step="0.5" value="<?= $affectation['rating'] ?? '' ?>">
+                                    <?php if (estCoach()): ?>
+                                        <input type="number" name="notes[<?= $affectation['assignmentId'] ?>]" class="champ-note"
+                                               min="0" max="20" step="0.5" value="<?= $affectation['rating'] ?? '' ?>">
+                                    <?php else: ?>
+                                        <?= $affectation['rating'] ?? '-' ?>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
-                <div class="actions-centrees">
-                    <button type="submit" class="btn">Enregistrer les notes</button>
-                </div>
+                <?php if (estCoach()): ?>
+                    <div class="actions-centrees">
+                        <button type="submit" class="btn">Enregistrer les notes</button>
+                    </div>
+                <?php endif; ?>
             </form>
         <?php endif; ?>
     <?php endif; ?>

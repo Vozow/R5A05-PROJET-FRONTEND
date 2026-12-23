@@ -37,6 +37,9 @@ function requete(string $methode, string $chemin, ?array $donnees = null): array
 {
     $curl = curl_init(API_URL . $chemin);
     $entetes = ['Accept: application/json'];
+    if (isset($_SESSION['token'])) {
+        $entetes[] = 'Authorization: Bearer ' . $_SESSION['token'];
+    }
     curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $methode);
     curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
     if ($donnees !== null) {
@@ -47,6 +50,12 @@ function requete(string $methode, string $chemin, ?array $donnees = null): array
 
     $reponse = curl_exec($curl);
     $code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
+    if ($code === 401 && isset($_SESSION['token'])) {
+        unset($_SESSION['token']);
+        ajouterMessage('erreur', 'Votre session a expiré, veuillez vous reconnecter.');
+        rediriger('authentification.php');
+    }
 
     return [
         'code' => $reponse === false ? 0 : $code,
@@ -72,6 +81,9 @@ function messageErreur(array $reponse): string
 {
     if ($reponse['code'] === 0) {
         return 'Erreur - Le serveur est injoignable, vérifiez que le backend est lancé.';
+    }
+    if ($reponse['code'] === 403) {
+        return "Erreur - Vous n'avez pas les droits nécessaires.";
     }
     return $reponse['data']['message'] ?? 'Erreur - Une erreur imprévue est survenue.';
 }
@@ -99,9 +111,14 @@ function rediriger(string $url): void
 
 function exigerConnexion(): void
 {
-    if (AUTHENTIFICATION_ACTIVE && empty($_SESSION['utilisateur'])) {
+    if (empty($_SESSION['token'])) {
         rediriger('authentification.php');
     }
+}
+
+function estCoach(): bool
+{
+    return in_array('ROLE_ADMIN', $_SESSION['roles'] ?? []);
 }
 
 function e(?string $texte): string

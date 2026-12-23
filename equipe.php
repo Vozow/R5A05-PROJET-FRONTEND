@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $recherche = trim($_GET['recherche'] ?? '');
 $etatFiltre = $_GET['etat'] ?? '';
-$idDetail = (int) ($_GET['detail'] ?? 0);
+$idDetail = estCoach() ? (int) ($_GET['detail'] ?? 0) : 0;
 $idCommentaireModifie = (int) ($_GET['commentaire'] ?? 0);
 $idCommentaireSupprime = (int) ($_GET['supprimer_commentaire'] ?? 0);
 
@@ -51,13 +51,13 @@ $joueurs = array_filter($joueurs, function ($joueur) use ($recherche, $etatFiltr
 });
 
 $joueurEdite = null;
-if (isset($_GET['modifier'])) {
+if (estCoach() && isset($_GET['modifier'])) {
     $joueurEdite = getJoueur((int) $_GET['modifier']);
 }
-$afficherFormulaire = isset($_GET['ajouter']) || $joueurEdite;
+$afficherFormulaire = estCoach() && (isset($_GET['ajouter']) || $joueurEdite);
 
 $joueurASupprimer = null;
-if (isset($_GET['supprimer'])) {
+if (estCoach() && isset($_GET['supprimer'])) {
     $joueurASupprimer = getJoueur((int) $_GET['supprimer']);
 }
 
@@ -68,7 +68,9 @@ require 'includes/header.php';
 <section class="panneau">
     <div class="entete-panneau">
         <h1>Équipe</h1>
-        <a href="equipe.php?ajouter" class="btn">Ajouter un joueur</a>
+        <?php if (estCoach()): ?>
+            <a href="equipe.php?ajouter" class="btn">Ajouter un joueur</a>
+        <?php endif; ?>
     </div>
 
     <?php if ($joueurASupprimer): ?>
@@ -168,10 +170,14 @@ require 'includes/header.php';
                         <td><span class="badge badge-<?= strtolower($joueur['status'] ?? '') ?>"><?= ETATS_JOUEUR[$joueur['status']] ?? '' ?></span></td>
                         <td>
                             <div class="actions">
-                                <a href="equipe.php?modifier=<?= $id ?>" class="btn-icone" title="Modifier">✎</a>
-                                <a href="equipe.php<?= $idDetail === $id ? '' : '?detail=' . $id ?>" class="btn-icone <?= $idDetail === $id ? 'ouvert' : '' ?>" title="Commentaires">☰</a>
+                                <?php if (estCoach()): ?>
+                                    <a href="equipe.php?modifier=<?= $id ?>" class="btn-icone" title="Modifier">✎</a>
+                                    <a href="equipe.php<?= $idDetail === $id ? '' : '?detail=' . $id ?>" class="btn-icone <?= $idDetail === $id ? 'ouvert' : '' ?>" title="Commentaires">☰</a>
+                                <?php endif; ?>
                                 <a href="statistique.php?joueur=<?= $id ?>" class="btn-texte">Stats</a>
-                                <a href="equipe.php?supprimer=<?= $id ?>" class="btn-icone btn-danger" title="Supprimer">✖</a>
+                                <?php if (estCoach()): ?>
+                                    <a href="equipe.php?supprimer=<?= $id ?>" class="btn-icone btn-danger" title="Supprimer">✖</a>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>

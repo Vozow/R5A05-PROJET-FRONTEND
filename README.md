@@ -3,6 +3,15 @@
 Frontend PHP de l'application Bask'Ip (gestion d'une équipe de basket), reprise du frontend R4.01
 adaptée à l'API Spring Boot du projet R5A05 (`R5A05-PROJET`).
 
+## Connexion
+
+La connexion utilise les comptes du backend. Le token JWT renvoyé par l'API est gardé en session et envoyé à chaque requête.
+
+| Compte | Mot de passe | Droits |
+| --- | --- | --- |
+| `admin` | `admin` | Coach : accès complet |
+| `user` | `user` | Joueur : consultation, et ses propres commentaires sur l'accueil |
+
 ## Pages
 
 - **Équipe** : ajout, modification, suppression, recherche et filtre des joueurs ; commentaires (ajout, modification, suppression).

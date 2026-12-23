@@ -80,7 +80,7 @@ require 'includes/header.php';
     </form>
 
     <?php if (!$match): ?>
-        <p class="vide">Sélectionnez un match pour composer l'équipe.<br>Seuls les matchs en état « Préparation » sont disponibles.</p>
+        <p class="vide">Sélectionnez un match pour <?= estCoach() ? "composer l'équipe" : "voir la composition" ?>.<br>Seuls les matchs en état « Préparation » sont disponibles.</p>
     <?php else: ?>
         <div class="preparation">
             <div class="postes">
@@ -98,13 +98,15 @@ require 'includes/header.php';
                                             <strong><?= e($affectation['player']['firstName'] . ' ' . $affectation['player']['lastName']) ?></strong>
                                             <small>Licence n°<?= $affectation['player']['licenseNumber'] ?></small>
                                         </div>
-                                        <form method="post">
-                                            <input type="hidden" name="action" value="retirer">
-                                            <input type="hidden" name="id" value="<?= $affectation['assignmentId'] ?>">
-                                            <button type="submit" class="btn-icone btn-danger" title="Retirer">✖</button>
-                                        </form>
+                                        <?php if (estCoach()): ?>
+                                            <form method="post">
+                                                <input type="hidden" name="action" value="retirer">
+                                                <input type="hidden" name="id" value="<?= $affectation['assignmentId'] ?>">
+                                                <button type="submit" class="btn-icone btn-danger" title="Retirer">✖</button>
+                                            </form>
+                                        <?php endif; ?>
                                     </div>
-                                    <?php if ($postesLibres[$role]): ?>
+                                    <?php if (estCoach() && $postesLibres[$role]): ?>
                                         <form method="post" class="ajout-joueur deplacement">
                                             <input type="hidden" name="action" value="deplacer">
                                             <input type="hidden" name="id" value="<?= $affectation['assignmentId'] ?>">
@@ -118,7 +120,7 @@ require 'includes/header.php';
                                             <button type="submit" class="btn-icone" title="Déplacer">⇄</button>
                                         </form>
                                     <?php endif; ?>
-                                <?php else: ?>
+                                <?php elseif (estCoach()): ?>
                                     <form method="post" class="ajout-joueur">
                                         <input type="hidden" name="action" value="affecter">
                                         <input type="hidden" name="poste" value="<?= $poste ?>">
@@ -131,6 +133,8 @@ require 'includes/header.php';
                                         </select>
                                         <button type="submit" class="btn-icone" title="Affecter">+</button>
                                     </form>
+                                <?php else: ?>
+                                    <p class="vide-petit">Non attribué</p>
                                 <?php endif; ?>
                             </div>
                         <?php endforeach; ?>
